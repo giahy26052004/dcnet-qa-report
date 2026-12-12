@@ -921,24 +921,62 @@
         <div class="bug-card-header">
           <span class="bug-id">DCQA-NEW-009</span>
           <span class="badge badge-tb">Trung binh</span>
-          <span class="bug-title">/crm/activities, /crm/customers, /crm/orders (plural) tra 404</span>
-          <span class="bug-screen">Activity</span>
+          <span class="bug-title">3 URL plural tra 404 — /crm/activities, /crm/customers, /crm/orders</span>
+          <span class="bug-screen">Activity / Customer / Order</span>
           <span class="badge badge-fail">Fail</span>
           <span class="bug-repro">2/2 moi URL</span>
         </div>
         <div class="bug-body">
           <div class="bug-section">
+            <div class="bug-section-label">Tien dieu kien</div>
+            <div class="bug-section-content">
+              Tai khoan: dangpn@dcnet.vn (CRM General) hoac bat ky user da dang nhap<br>
+              Khong can du lieu co san
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc tai hien (1 trong 3 cach)</div>
+            <div class="bug-steps"><ol>
+              <li><strong>Cach 1 — Nhap URL truc tiep:</strong><br>
+                1. Dang nhap thanh cong tai https://develop.flow.dcnet.vn/login<br>
+                2. Tren thanh dia chi browser, nhap: https://develop.flow.dcnet.vn/crm/activities<br>
+                3. Nhan Enter<br>
+                → Ket qua: trang hien "Khong tim thay trang"
+              </li>
+              <li><strong>Cach 2 — Bookmark / link cu:</strong><br>
+                1. Mo link da luu bookmark https://develop.flow.dcnet.vn/crm/customers<br>
+                → Ket qua: 404
+              </li>
+              <li><strong>Cach 3 — Gui link cho dong nghiep:</strong><br>
+                1. Copy URL https://develop.flow.dcnet.vn/crm/orders tu email/chat<br>
+                2. Dan vao browser<br>
+                → Ket qua: 404
+              </li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Trang load binh thuong HOAC tu redirect ve URL dung</div>
+              <div class="actual">Thuc te: 404 "Khong tim thay trang, duong dan khong ton tai"</div>
+            </div>
+          </div>
+          <div class="bug-section">
             <div class="bug-section-label">URLs bi anh huong</div>
             <div class="bug-section-content">
-              /crm/activities → 404 (dung: /crm/activity)<br>
-              /crm/customers → 404 (dung: /crm/customer)<br>
-              /crm/orders → 404 (dung: /crm/sale-order)<br>
+              /crm/activities → 404&nbsp;&nbsp;(URL dung: /crm/activity)<br>
+              /crm/customers&nbsp; → 404&nbsp;&nbsp;(URL dung: /crm/customer)<br>
+              /crm/orders&nbsp;&nbsp;&nbsp;&nbsp; → 404&nbsp;&nbsp;(URL dung: /crm/sale-order)<br>
               <em>Luu y: /crm/contacts (plural) DUNG — khong bi anh huong</em>
             </div>
           </div>
           <div class="bug-section">
             <div class="bug-section-label">Goi y sua</div>
-            <div class="bug-section-content">Them redirect: /crm/activities → /crm/activity, /crm/customers → /crm/customer, /crm/orders → /crm/sale-order</div>
+            <div class="bug-section-content">Them redirect rule trong Vue Router:<br>
+              { path: '/crm/activities', redirect: '/crm/activity' }<br>
+              { path: '/crm/customers',  redirect: '/crm/customer' }<br>
+              { path: '/crm/orders',     redirect: '/crm/sale-order' }
+            </div>
           </div>
         </div>
       </div>
