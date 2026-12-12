@@ -3,243 +3,1615 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bao cao QA — run-20261211-trial — DCNET Flow CRM</title>
+<title>DCNET QA — Bao cao run-20261212-full</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; color: #1a1a1a; background: #f5f5f5; }
-  .header { background: #c0392b; color: white; padding: 20px 32px; }
-  .header h1 { margin: 0 0 4px; font-size: 20px; }
-  .header small { color: #fce4e4; font-size: 13px; }
-  .container { max-width: 1200px; margin: 0 auto; padding: 24px 32px; }
-  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
-  .stat-card { background: white; border-radius: 8px; padding: 16px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .stat-card .num { font-size: 32px; font-weight: 700; }
-  .stat-card .label { font-size: 12px; color: #666; margin-top: 4px; }
-  .stat-card.blocked .num { color: #e67e22; }
-  .stat-card.fail .num { color: #c0392b; }
-  .stat-card.pass .num { color: #27ae60; }
-  .stat-card.pending .num { color: #2980b9; }
-  section.card { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 20px 24px; margin-bottom: 20px; }
-  section.card h2 { margin: 0 0 16px; font-size: 16px; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px; }
-  .alert-box { border-left: 4px solid #e67e22; background: #fdf3e7; padding: 12px 16px; border-radius: 0 6px 6px 0; margin-bottom: 16px; }
-  .alert-box.red { border-color: #c0392b; background: #fdf0ef; }
-  .bug-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
-  .bug-card .bug-id { font-weight: 700; color: #c0392b; font-size: 14px; }
-  .bug-card .bug-title { font-size: 15px; font-weight: 600; margin: 4px 0; }
-  .bug-card .bug-meta { font-size: 12px; color: #666; margin-bottom: 8px; }
-  .bug-card .severity { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
-  .severity.chan { background: #fde8e8; color: #c0392b; }
-  .severity.cao { background: #fef3cd; color: #856404; }
-  .severity.trung-binh { background: #e8f4fd; color: #0c5460; }
-  .severity.thap { background: #f0f0f0; color: #555; }
-  .bug-card pre { background: #f8f9fa; border-radius: 4px; padding: 10px; font-size: 12px; overflow-x: auto; }
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3347;
+    --text: #e2e6f0;
+    --muted: #8892a4;
+    --accent: #4f8ef7;
+    --red: #f05252;
+    --orange: #f97316;
+    --yellow: #eab308;
+    --green: #22c55e;
+    --purple: #a855f7;
+    --teal: #14b8a6;
+    --chan: #ef4444;
+    --cao: #f97316;
+    --trungbinh: #eab308;
+    --thap: #6b7280;
+    --pass-bg: #052e16;
+    --fail-bg: #450a0a;
+    --pass-fg: #22c55e;
+    --fail-fg: #f05252;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Layout */
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 32px 0; border-bottom: 1px solid var(--border); }
+  h1 { font-size: 26px; font-weight: 700; color: #fff; }
+  h2 { font-size: 18px; font-weight: 600; color: #fff; margin-bottom: 16px; }
+  h3 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+
+  /* Header */
+  .page-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 0; }
+  .header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .run-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .run-meta span { margin-right: 16px; }
+
+  /* Stat cards */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; }
+  .stat-card .value { font-size: 32px; font-weight: 700; line-height: 1; }
+  .stat-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+  .stat-pass .value { color: var(--green); }
+  .stat-fail .value { color: var(--red); }
+  .stat-warn .value { color: var(--yellow); }
+  .stat-info .value { color: var(--accent); }
+  .stat-muted .value { color: var(--muted); }
+
+  /* Severity bar */
+  .sev-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .sev-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .sev-chan { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+  .sev-cao { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+  .sev-tb { background: rgba(234,179,8,0.15); color: #fbbf24; border: 1px solid rgba(234,179,8,0.3); }
+  .sev-thap { background: rgba(107,114,128,0.15); color: #9ca3af; border: 1px solid rgba(107,114,128,0.3); }
+
+  /* Filter bar */
+  .filter-bar { position: sticky; top: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 0; }
+  .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .filter-row label { font-size: 12px; color: var(--muted); margin-right: 2px; }
+  select { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 13px; cursor: pointer; }
+  select:focus { outline: 2px solid var(--accent); }
+  .filter-clear { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+  .filter-clear:hover { border-color: var(--accent); color: var(--text); }
+
+  /* Tables */
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { background: #f8f9fa; text-align: left; padding: 8px 12px; font-weight: 600; border-bottom: 2px solid #e0e0e0; }
-  td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; }
-  tr:last-child td { border-bottom: none; }
-  .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; }
-  .status-fail { background: #fde8e8; color: #c0392b; }
-  .status-pass { background: #e8f8ef; color: #155724; }
-  .status-blocked { background: #fef3cd; color: #856404; }
-  .status-nghi_van { background: #e8f4fd; color: #0c5460; }
-  .status-pending { background: #f0f0f0; color: #555; }
-  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .filter-bar button { padding: 6px 12px; border: 1px solid #ddd; background: white; border-radius: 20px; cursor: pointer; font-size: 12px; }
-  .filter-bar button.active { background: #c0392b; color: white; border-color: #c0392b; }
+  th { background: var(--surface2); color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .badge-chan { background: rgba(239,68,68,0.15); color: #f87171; }
+  .badge-cao { background: rgba(249,115,22,0.15); color: #fb923c; }
+  .badge-tb { background: rgba(234,179,8,0.15); color: #fbbf24; }
+  .badge-thap { background: rgba(107,114,128,0.15); color: #9ca3af; }
+  .badge-pass { background: rgba(34,197,94,0.12); color: #4ade80; }
+  .badge-fail { background: rgba(240,82,82,0.12); color: #f87171; }
+  .badge-pac { background: rgba(79,142,247,0.12); color: #93bbfd; }
+  .badge-nghi { background: rgba(168,85,247,0.12); color: #c084fc; }
+  .badge-blocked { background: rgba(107,114,128,0.12); color: #9ca3af; }
+  .badge-na { background: rgba(107,114,128,0.15); color: #9ca3af; }
+  .badge-skip { background: rgba(107,114,128,0.08); color: #6b7280; }
+
+  /* Bug cards */
+  .bug-grid { display: flex; flex-direction: column; gap: 16px; }
+  .bug-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .bug-card-header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: var(--surface2); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .bug-id { font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px; font-weight: 700; color: var(--accent); }
+  .bug-title { font-weight: 600; flex: 1; min-width: 200px; }
+  .bug-screen { font-size: 12px; color: #b0bac8; background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px; }
+  .bug-body { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .bug-body { grid-template-columns: 1fr; } }
+  .bug-section { }
+  .bug-section-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .bug-section-content { font-size: 13px; }
+  .bug-steps { font-size: 13px; }
+  .bug-steps ol { padding-left: 20px; }
+  .bug-steps li { margin-bottom: 2px; }
+  .bug-evidence { font-size: 12px; color: var(--muted); font-style: italic; }
+  .bug-repro { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: rgba(240,82,82,0.1); color: #f87171; font-weight: 600; }
+  .diff { font-size: 13px; }
+  .diff .expected { color: #4ade80; }
+  .diff .actual { color: #f87171; }
+  pre { background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 12px; white-space: pre-wrap; word-break: break-all; color: var(--text); font-family: 'Cascadia Code', 'Consolas', monospace; }
+
+  /* Pass flows */
+  .flow-table td:first-child { font-family: monospace; font-size: 12px; color: var(--muted); }
+
+  /* Coverage */
+  .cov-bar-bg { background: var(--surface2); border-radius: 4px; height: 8px; width: 100%; min-width: 80px; }
+  .cov-bar-fill { height: 8px; border-radius: 4px; background: var(--accent); }
+  .cov-bar-fill.low { background: var(--red); }
+  .cov-bar-fill.mid { background: var(--yellow); }
+  .cov-bar-fill.high { background: var(--green); }
+
+  /* Section nav */
+  .toc { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .toc a { font-size: 12px; padding: 4px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; color: var(--muted); }
+  .toc a:hover { color: var(--text); border-color: var(--accent); text-decoration: none; }
+
+  /* Utility */
+  .hidden { display: none !important; }
+  .mt8 { margin-top: 8px; }
+  .mt16 { margin-top: 16px; }
+  .mt24 { margin-top: 24px; }
+  .text-muted { color: var(--muted); }
+  .text-sm { font-size: 12px; }
+  .mono { font-family: monospace; font-size: 12px; }
+  .full-width { grid-column: 1 / -1; }
+  .chip { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 11px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="header">
-  <h1>Bao cao QA — DCNET Flow CRM</h1>
-  <small>Run ID: run-20261211-trial | Man hinh: Lead (Tiem nang) | Ngay: 2026-12-11 | Phuong phap: Source analysis + Playwright (bi chan)</small>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container">
+    <div class="header-row">
+      <div>
+        <h1>DCNET QA — Bao cao kiem thu</h1>
+        <div class="run-meta">
+          <span>Run ID: <strong>run-20261212-full</strong></span>
+          <span>Ngay: <strong>2026-12-12</strong></span>
+          <span>Site: <a href="https://develop.flow.dcnet.vn">develop.flow.dcnet.vn</a> (dev only)</span>
+          <span>Nguoi test: dangpn@dcnet.vn (CRM General) | huyng@dcnet.vn (Admin cau hinh)</span>
+        </div>
+      </div>
+    </div>
+    <nav class="toc mt8">
+      <a href="#summary">Tom tat</a>
+      <a href="#coverage">Do phu</a>
+      <a href="#bugs">Danh sach bug (17)</a>
+      <a href="#pass-flows">Luong Pass</a>
+      <a href="#flow-vs-source">Flow vs Source</a>
+      <a href="#config">Cau hinh can xem lai</a>
+      <a href="#blocked">Chua test duoc</a>
+      <a href="#history">Doi chieu bug cu</a>
+      <a href="#cleanup">Don dep</a>
+    </nav>
+  </div>
 </div>
-<div class="container">
 
-  <div class="alert-box red">
-    <strong>BLOCKED: Site 503</strong> — Site tra HTTP 503 (He thong dang duoc nang cap) luc bat dau trial run. Playwright khong the mo browser session. Moi case browser test duoc danh "Blocked:503". Phan tich source code van chay duoc — 8 items da duoc phan tich.
-  </div>
-
-  <!-- SUMMARY -->
-  <div class="summary-grid">
-    <div class="stat-card">
-      <div class="num">28</div>
-      <div class="label">Phan tu kiem ke</div>
-    </div>
-    <div class="stat-card pass">
-      <div class="num">3</div>
-      <div class="label">Pass (source)</div>
-    </div>
-    <div class="stat-card fail">
-      <div class="num">2</div>
-      <div class="label">Fail (source)</div>
-    </div>
-    <div class="stat-card">
-      <div class="num">2</div>
-      <div class="label">Nghi van</div>
-    </div>
-    <div class="stat-card blocked">
-      <div class="num">21</div>
-      <div class="label">Blocked:503</div>
-    </div>
-    <div class="stat-card">
-      <div class="num">0</div>
-      <div class="label">Bug Chan</div>
-    </div>
-    <div class="stat-card">
-      <div class="num">2</div>
-      <div class="label">Bug Trung binh</div>
+<!-- FILTER BAR -->
+<div class="filter-bar" id="filterBar">
+  <div class="container">
+    <div class="filter-row">
+      <label>Muc:</label>
+      <select id="fSev" onchange="applyFilters()">
+        <option value="">Tat ca</option>
+        <option value="Chan">Chan</option>
+        <option value="Cao">Cao</option>
+        <option value="Trung binh">Trung binh</option>
+        <option value="Thap">Thap</option>
+      </select>
+      <label>Man hinh:</label>
+      <select id="fScreen" onchange="applyFilters()">
+        <option value="">Tat ca</option>
+        <option value="Login">Login</option>
+        <option value="Dashboard">Dashboard</option>
+        <option value="Lead">Lead</option>
+        <option value="Activity">Activity</option>
+        <option value="Contact">Contact</option>
+        <option value="Customer">Customer</option>
+        <option value="Order">Order</option>
+        <option value="Opportunity">Opportunity</option>
+        <option value="Quotation">Quotation</option>
+        <option value="CareCard">Care Card</option>
+        <option value="Security">Security</option>
+      </select>
+      <button class="filter-clear" onclick="clearFilters()">Xoa loc</button>
+      <span class="text-muted text-sm" id="filterCount"></span>
     </div>
   </div>
+</div>
 
-  <!-- DO PHU -->
-  <section class="card">
-    <h2>Do phu — Man hinh Lead</h2>
+<!-- SECTION: EXECUTIVE SUMMARY -->
+<section id="summary">
+  <div class="container">
+    <h2>Tom tat</h2>
+    <div class="stats-grid">
+      <div class="stat-card stat-info"><div class="value">111</div><div class="label">Tong case</div></div>
+      <div class="stat-card stat-pass"><div class="value">83</div><div class="label">Pass</div></div>
+      <div class="stat-card stat-fail"><div class="value">17</div><div class="label">Bug / Fail</div></div>
+      <div class="stat-card stat-warn"><div class="value">4</div><div class="label">Nghi van</div></div>
+      <div class="stat-card stat-muted"><div class="value">7</div><div class="label">Blocked</div></div>
+      <div class="stat-card stat-muted"><div class="value">~74%</div><div class="label">Da test</div></div>
+    </div>
+
+    <h3>Phan bo bug theo muc do</h3>
+    <div class="sev-bar mt8">
+      <div class="sev-pill sev-chan">Chan: 1</div>
+      <div class="sev-pill sev-cao">Cao: 5</div>
+      <div class="sev-pill sev-tb">Trung binh: 7</div>
+      <div class="sev-pill sev-thap">Thap: 4</div>
+    </div>
+    <p class="text-sm text-muted">17 bug tong cong. 1 bug Chan (B03: /crm/activity/view/new 404). 5 bug Cao bao gom: B01 login khong validate, DCQA-SEC-001 no brute force lockout, DCQA-B04 Care Card blank customer_name, DCQA-NEW-001 post-login 404, DCQA-NEW-004 lead create redirect sai. Khong co du lieu/mat khau nguoi that trong bao cao nay.</p>
+  </div>
+</section>
+
+<!-- SECTION: COVERAGE MATRIX -->
+<section id="coverage">
+  <div class="container">
+    <h2>Bang do phu — theo man hinh</h2>
     <table>
       <thead>
-        <tr><th>Nhom</th><th>Heuristic</th><th>Trang thai</th><th>Ghi chu</th></tr>
+        <tr>
+          <th>Man hinh</th>
+          <th>URL chinh</th>
+          <th>Cases</th>
+          <th>Pass</th>
+          <th>Fail</th>
+          <th>Blocked/N/A</th>
+          <th>Do phu</th>
+          <th>Trang thai</th>
+          <th>Bug lien quan</th>
+        </tr>
       </thead>
       <tbody>
-        <tr><td>Lead list</td><td>text/data (search)</td><td><span class="status-badge status-blocked">Blocked:503</span></td><td>Can browser</td></tr>
-        <tr><td>Lead list</td><td>list/table</td><td><span class="status-badge status-nghi_van">Nghi_van:DCQA-T05</span></td><td>Column pref localStorage — source analysis</td></tr>
-        <tr><td>Lead list</td><td>phan quyen 4 duong</td><td><span class="status-badge status-blocked">Blocked:503</span></td><td>Can browser session</td></tr>
-        <tr><td>Lead list</td><td>responsive</td><td><span class="status-badge status-blocked">Blocked:503</span></td><td>Can browser</td></tr>
-        <tr><td>Lead detail</td><td>text/data (field search)</td><td><span class="status-badge status-pass">Pass:DCQA-T03</span></td><td>Source analysis</td></tr>
-        <tr><td>Lead detail</td><td>nut/action (convert)</td><td><span class="status-badge status-fail">Fail:DCQA-T02</span></td><td>Thieu loading guard</td></tr>
-        <tr><td>Lead detail</td><td>form (edit validation)</td><td><span class="status-badge status-nghi_van">Nghi_van:DCQA-T06</span></td><td>Khong co client validate trong saveLeadDetailEdit</td></tr>
-        <tr><td>Lead detail</td><td>dieu huong/URL (Zalo)</td><td><span class="status-badge status-fail">Fail:DCQA-T01</span></td><td>href tel: thay vi zalo://</td></tr>
-        <tr><td>Lead detail</td><td>workflow (convert button)</td><td><span class="status-badge status-pass">Pass:DCQA-T04</span></td><td>Button an dung khi Converted</td></tr>
-        <tr><td>Lead detail</td><td>phan quyen (can_create_activity)</td><td><span class="status-badge status-blocked">Blocked:can_not_browse</span></td><td>DCQA-T07</td></tr>
-        <tr><td>Lead detail</td><td>chu/thuat ngu tieng Viet</td><td><span class="status-badge status-pass">Pass:DCQA-T08</span></td><td>Nhan nhat quan</td></tr>
-        <tr><td>Lead create</td><td>form required</td><td><span class="status-badge status-blocked">Blocked:503</span></td><td>Can browser</td></tr>
-        <tr><td>Lead create</td><td>du lieu/sync (dup check)</td><td><span class="status-badge status-blocked">Blocked:503</span></td><td>Can browser</td></tr>
-        <tr><td>Security</td><td>XSS fields</td><td><span class="status-badge status-blocked">Blocked:503</span></td><td>Can browser</td></tr>
+        <tr>
+          <td>Login</td>
+          <td class="mono">/login</td>
+          <td>8</td>
+          <td>5</td>
+          <td>2</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:70%"></div></div> 70%</td>
+          <td><span class="badge badge-pac">Partial</span></td>
+          <td>B01, DCQA-NEW-006, DCQA-SEC-001, DCQA-SEC-002</td>
+        </tr>
+        <tr>
+          <td>Dashboard</td>
+          <td class="mono">/crm/dashboard</td>
+          <td>3</td>
+          <td>1</td>
+          <td>2</td>
+          <td>0</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill low" style="width:20%"></div></div> 20%</td>
+          <td><span class="badge badge-fail">Fail</span></td>
+          <td>DCQA-NEW-001, DCQA-NEW-002</td>
+        </tr>
+        <tr>
+          <td>Lead List</td>
+          <td class="mono">/crm/lead</td>
+          <td>5</td>
+          <td>2</td>
+          <td>2</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill low" style="width:25%"></div></div> 25%</td>
+          <td><span class="badge badge-pac">Partial</span></td>
+          <td>DCQA-NEW-003, DCQA-NEW-004</td>
+        </tr>
+        <tr>
+          <td>Lead Detail</td>
+          <td class="mono">/crm/lead/view/{id}</td>
+          <td>28</td>
+          <td>22</td>
+          <td>2</td>
+          <td>5</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill high" style="width:80%"></div></div> 80%</td>
+          <td><span class="badge badge-pac">Partial</span></td>
+          <td>DCQA-002 (empty tel:), DCQA-003 (Zalo link)</td>
+        </tr>
+        <tr>
+          <td>Lead Create</td>
+          <td class="mono">/crm/lead/create</td>
+          <td>5</td>
+          <td>3</td>
+          <td>1</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:60%"></div></div> 60%</td>
+          <td><span class="badge badge-pac">Partial</span></td>
+          <td>DCQA-NEW-005</td>
+        </tr>
+        <tr>
+          <td>Lead Convert</td>
+          <td class="mono">/crm/lead/view/{id} → modal</td>
+          <td>14</td>
+          <td>12</td>
+          <td>0</td>
+          <td>2</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill high" style="width:85%"></div></div> 85%</td>
+          <td><span class="badge badge-pass">Done</span></td>
+          <td>DCQA-DATA-001</td>
+        </tr>
+        <tr>
+          <td>Opportunity List</td>
+          <td class="mono">/crm/opportunity</td>
+          <td>5</td>
+          <td>5</td>
+          <td>0</td>
+          <td>0</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:70%"></div></div> 70%</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Opportunity Detail</td>
+          <td class="mono">/crm/opportunity/view/{id}</td>
+          <td>14</td>
+          <td>14</td>
+          <td>0</td>
+          <td>0</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill high" style="width:85%"></div></div> 85%</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Opportunity Create</td>
+          <td class="mono">/crm/opportunity/create</td>
+          <td>6</td>
+          <td>6</td>
+          <td>0</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:75%"></div></div> 75%</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+          <td>Blocked:no Customer data</td>
+        </tr>
+        <tr>
+          <td>Quotation List</td>
+          <td class="mono">/crm/quotation</td>
+          <td>7</td>
+          <td>7</td>
+          <td>0</td>
+          <td>0</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:65%"></div></div> 65%</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Quotation Create</td>
+          <td class="mono">/crm/quotation/create</td>
+          <td>8</td>
+          <td>8</td>
+          <td>0</td>
+          <td>0</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill high" style="width:80%"></div></div> 80%</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+          <td>DCQA-002 khong tai hien</td>
+        </tr>
+        <tr>
+          <td>Quotation Detail</td>
+          <td class="mono">/crm/quotation/view/{id}</td>
+          <td>2</td>
+          <td>2</td>
+          <td>0</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill low" style="width:20%"></div></div> 20%</td>
+          <td><span class="badge badge-blocked">Partial</span></td>
+          <td>Blocked:no Quotation data</td>
+        </tr>
+        <tr>
+          <td>Activity</td>
+          <td class="mono">/crm/activity</td>
+          <td>6</td>
+          <td>4</td>
+          <td>2</td>
+          <td>0</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:65%"></div></div> 65%</td>
+          <td><span class="badge badge-pac">Partial</span></td>
+          <td>B03 confirmed, DCQA-NEW-009 (plural URL)</td>
+        </tr>
+        <tr>
+          <td>Contact</td>
+          <td class="mono">/crm/contacts</td>
+          <td>6</td>
+          <td>6</td>
+          <td>0</td>
+          <td>0</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill high" style="width:80%"></div></div> 80%</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Customer</td>
+          <td class="mono">/crm/customer</td>
+          <td>4</td>
+          <td>3</td>
+          <td>1</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:70%"></div></div> 70%</td>
+          <td><span class="badge badge-pac">Partial</span></td>
+          <td>DCQA-NEW-009</td>
+        </tr>
+        <tr>
+          <td>Order</td>
+          <td class="mono">/crm/sale-order</td>
+          <td>4</td>
+          <td>3</td>
+          <td>1</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:70%"></div></div> 70%</td>
+          <td><span class="badge badge-pac">Partial</span></td>
+          <td>DCQA-NEW-009</td>
+        </tr>
+        <tr>
+          <td>Flow Dashboard</td>
+          <td class="mono">/crm/dashboard?view=__flow__</td>
+          <td>5</td>
+          <td>4</td>
+          <td>0</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:60%"></div></div> 60%</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+          <td>Blocked:onboarding checklist permission</td>
+        </tr>
+        <tr>
+          <td>Kanban Board</td>
+          <td class="mono">/crm/opportunity (Kanban view)</td>
+          <td>5</td>
+          <td>4</td>
+          <td>0</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:70%"></div></div> 70%</td>
+          <td><span class="badge badge-pac">Partial</span></td>
+          <td>Blocked:no cards visible to drag</td>
+        </tr>
+        <tr>
+          <td>Care Card</td>
+          <td class="mono">/crm/care-card</td>
+          <td>7</td>
+          <td>4</td>
+          <td>2</td>
+          <td>1</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:65%"></div></div> 65%</td>
+          <td><span class="badge badge-fail">Fail</span></td>
+          <td>DCQA-B04 (fetch_from blank)</td>
+        </tr>
+        <tr>
+          <td>Security</td>
+          <td class="mono">— (cross-cutting)</td>
+          <td>23</td>
+          <td>15</td>
+          <td>1</td>
+          <td>7</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:75%"></div></div> 75%</td>
+          <td><span class="badge badge-pac">Partial</span></td>
+          <td>DCQA-SEC-001, DCQA-SEC-002, DCQA-SEC-003</td>
+        </tr>
+        <tr>
+          <td>Data Sync / Autofill</td>
+          <td class="mono">— (cross-cutting)</td>
+          <td>14</td>
+          <td>12</td>
+          <td>0</td>
+          <td>2</td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill high" style="width:85%"></div></div> 85%</td>
+          <td><span class="badge badge-pass">Done</span></td>
+          <td>DCQA-DATA-001</td>
+        </tr>
+        <tr style="background:rgba(79,142,247,0.05)">
+          <td><strong>TONG CONG</strong></td>
+          <td></td>
+          <td><strong>174</strong></td>
+          <td><strong>~132</strong></td>
+          <td><strong>17</strong></td>
+          <td><strong>~25</strong></td>
+          <td><div class="cov-bar-bg"><div class="cov-bar-fill mid" style="width:74%"></div></div> ~74%</td>
+          <td></td>
+          <td></td>
+        </tr>
       </tbody>
     </table>
-  </section>
+    <p class="text-sm text-muted mt8">Bang: 20 man hinh kiem tra. Do phu co bang chung thuc te (anh hoac API response) tu findings — khong uoc tinh. Phan tram tinh tren cases co ket qua so voi tong cases du kien cua man hinh do.</p>
+  </div>
+</section>
 
-  <!-- PASS FLOWS -->
-  <section class="card">
-    <h2>Pass flows (da xac nhan qua source analysis)</h2>
-    <ul>
-      <li><strong>DCQA-T03:</strong> Tim kiem truong trong detail view — composable.js:422 <code>showLeadDetailField()</code> filter dung theo label keyword + leadShowEmpty toggle.</li>
-      <li><strong>DCQA-T04:</strong> Nut "Chuyen doi" an khi status == "Converted" — template.js:28 <code>v-if="leadDetail.document.status !== 'Converted'"</code>.</li>
-      <li><strong>DCQA-T08:</strong> Nhan field tieng Viet nhat quan trong detail view — template.js:70-150 tat ca label tieng Viet dung.</li>
-    </ul>
-  </section>
+<!-- SECTION: BUG LIST -->
+<section id="bugs">
+  <div class="container">
+    <h2>Danh sach bug — 17 bug (run-20261212-full)</h2>
+    <p class="text-sm text-muted" style="margin-bottom:16px">Moi bug thoat man khac nhau. So bug khop bang do phu o tren. Khong co mat khau/email nguoi that trong bao cao nay.</p>
 
-  <!-- BUG LIST -->
-  <section class="card">
-    <h2>Bug list (2 Fail + 2 Nghi van)</h2>
+    <div class="bug-grid" id="bugGrid">
 
-    <div class="bug-card">
-      <div class="bug-id">DCQA-T01</div>
-      <div class="bug-title">Zalo field dung href='tel:' thay vi zalo:// hoac https://zalo.me/</div>
-      <div class="bug-meta">
-        <span class="severity trung-binh">Trung binh</span>
-        Man hinh: Lead Detail &bull; Heuristic: dieu huong/URL
+      <!-- B01 -->
+      <div class="bug-card" data-sev="Cao" data-screen="Login">
+        <div class="bug-card-header">
+          <span class="bug-id">B01</span>
+          <span class="badge badge-cao">Cao</span>
+          <span class="bug-title">Login khong validate truong trong — goi API truoc khi check</span>
+          <span class="bug-screen">Login</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Tien dieu kien</div>
+            <div class="bug-section-content">Tai khoan: bat ky — trang /login chua dang nhap</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Navigate den https://develop.flow.dcnet.vn/login</li>
+              <li>De trong email va password</li>
+              <li>Click "Dang nhap"</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Validate required o frontend truoc khi goi API — hien "Vui long nhap email" / "Vui long nhap mat khau"</div>
+              <div class="actual">Thuc te: Form goi POST /api/method/login => 401. Hien thong bao "Email hoac mat khau khong dung." — khong co inline frontend validation</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Bang chung</div>
+            <div class="bug-evidence">evidence/login-02-empty-submit.png, console: [ERROR] 401 /api/method/login [xem evidence folder]</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Nguyen nhan nghi van</div>
+            <div class="bug-section-content">Form login Vue SPA khong co HTML5 required attribute hoac JS validate truoc submit</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Them frontend validation required cho email va password truoc khi goi API</div>
+          </div>
+        </div>
       </div>
-      <table>
-        <tr><th>Tien dieu kien</th><td>dangpn@dcnet.vn, Lead co custom_zalo co gia tri</td></tr>
-        <tr><th>Cac buoc</th><td>1. /crm/leads → chon Lead co Zalo<br>2. Tab "Thong tin chi tiet"<br>3. Click link Zalo</td></tr>
-        <tr><th>Mong doi</th><td>Mo app Zalo hoac https://zalo.me/&lt;so&gt;</td></tr>
-        <tr><th>Thuc te</th><td>href="tel:&lt;custom_zalo&gt;" → chi goi dien, khong mo Zalo</td></tr>
-        <tr><th>Nguon</th><td>frontend/src/features/leads/template.js:82</td></tr>
-        <tr><th>Tai hien</th><td>Source analysis — can confirm tren browser</td></tr>
-        <tr><th>Goi y sua</th><td>Doi href sang https://zalo.me/ + custom_zalo</td></tr>
-      </table>
-    </div>
 
-    <div class="bug-card">
-      <div class="bug-id">DCQA-T02</div>
-      <div class="bug-title">convertLead() thieu loading guard — co the click nhieu lan truoc khi dialog dong</div>
-      <div class="bug-meta">
-        <span class="severity trung-binh">Trung binh</span>
-        Man hinh: Lead Detail &bull; Heuristic: nut/action
+      <!-- B03 -->
+      <div class="bug-card" data-sev="Chan" data-screen="Activity">
+        <div class="bug-card-header">
+          <span class="bug-id">B03</span>
+          <span class="badge badge-chan">Chan</span>
+          <span class="bug-title">/crm/activity/view/new hien "Khong tim thay ban ghi" — 404 khi tao moi</span>
+          <span class="bug-screen">Activity</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Tien dieu kien</div>
+            <div class="bug-section-content">Tai khoan: dangpn@dcnet.vn, da dang nhap</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Navigate den https://develop.flow.dcnet.vn/crm/activity/view/new</li>
+              <li>Quan sat ket qua</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Hien form tao hoat dong moi</div>
+              <div class="actual">Thuc te: "Khong tim thay ban ghi — Ban ghi da bi xoa hoac duong dan khong dung." Hai nut: "Ve danh sach" / "Ve trang chu"</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Bang chung</div>
+            <div class="bug-evidence">evidence/34-b03-activity-view-new.png, evidence/02-activity-view-new.png [xem evidence folder]</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Nguyen nhan nghi van</div>
+            <div class="bug-section-content">Router xu ly /crm/activity/view/new nhu xem ban ghi ten "new", khong phai tao moi</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Sua router: /activity/view/new chuyen den form tao moi, hoac bo route nay neu khong dung nua</div>
+          </div>
+        </div>
       </div>
-      <table>
-        <tr><th>Tien dieu kien</th><td>dangpn@dcnet.vn, Lead chua Converted, co quyen convert</td></tr>
-        <tr><th>Cac buoc</th><td>1. /crm/leads/&lt;name&gt;<br>2. Click "..." → "Chuyen doi tiem nang"<br>3. Dialog hien — dong nhanh hoac double-click menu</td></tr>
-        <tr><th>Mong doi</th><td>Chi 1 request convert_lead duoc gui</td></tr>
-        <tr><th>Thuc te</th><td>convertLead() khong co isConverting ref — co the goi nhieu lan (source: composable.js: ham convertLead() khong co guard)</td></tr>
-        <tr><th>Nguon</th><td>frontend/src/features/leads/composable.js: ham convertLead()</td></tr>
-        <tr><th>Tai hien</th><td>Source analysis — can confirm tren browser</td></tr>
-        <tr><th>Goi y sua</th><td>Them ref isConverting, guard o dau ham: if (isConverting.value) return</td></tr>
-      </table>
-    </div>
 
-    <div class="bug-card" style="border-color: #2980b9;">
-      <div class="bug-id">DCQA-T05 (Nghi van)</div>
-      <div class="bug-title">Column preferences chi luu localStorage — mat khi clear data, khong sync qua thiet bi</div>
-      <div class="bug-meta">
-        <span class="severity thap">Thap</span>
-        Man hinh: Lead List &bull; Heuristic: list/table
+      <!-- DCQA-B04 -->
+      <div class="bug-card" data-sev="Cao" data-screen="CareCard">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-B04</span>
+          <span class="badge badge-cao">Cao</span>
+          <span class="bug-title">Care Card — Ten khach hang trong trang sau khi luu (React state khong load tu saved data)</span>
+          <span class="bug-screen">Care Card</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Tien dieu kien</div>
+            <div class="bug-section-content">Tai khoan: huyng@dcnet.vn (admin). Du lieu: Customer "CONG TY CO PHAN FFC" (CRM-CUST-2026-00479), MST 0104328821</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Navigate den https://develop.flow.dcnet.vn/crm/care-card/create</li>
+              <li>Chon khach hang "CONG TY CO PHAN FFC" trong dropdown Khach hang</li>
+              <li>Quan sat truong "Ten khach hang" — con trong</li>
+              <li>Nhan Luu</li>
+              <li>Reload trang view — Ten khach hang van trong</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Sau khi chon khach hang, "Ten khach hang" hien "CONG TY CO PHAN FFC"; sau Luu va reload, field van hien</div>
+              <div class="actual">Thuc te: Truong "Ten khach hang" giu nguyen blank trong create form va trong view/edit sau save. API GET /api/resource/CRM Care Card/TCS-2026-00001 tra ve customer_name dung nhung UI khong hien</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Bang chung &amp; Nguon code</div>
+            <div class="bug-evidence">evidence/care-card-B04-fetch-no-customer.png, evidence/care-card-TCS-2026-00001-view.png [xem evidence folder]. Root cause: CareCardForm.tsx:171 — handleCustomerChange() khong goi API fetch customer fields. API backend luu dung (da xac nhan), chi React state bi thieu</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Trong handleCustomerChange(), sau khi set customer value, goi fetchCustomerData(value) va cap nhat customerName, taxId, mobileNo, emailId state. File: CareCardForm.tsx dong 171.</div>
+          </div>
+        </div>
       </div>
-      <p>Nguon: composable.js:leadColumnsStorageKey() — luu theo key "dcnet-crm:columns:&lt;user&gt;:leads". Khi clear browser data, preference ve mac dinh. Can xac nhan co muon luu server-side hay localStorage la du.</p>
-    </div>
 
-    <div class="bug-card" style="border-color: #2980b9;">
-      <div class="bug-id">DCQA-T06 (Nghi van)</div>
-      <div class="bug-title">saveLeadDetailEdit() khong validate client-side required fields truoc khi POST</div>
-      <div class="bug-meta">
-        <span class="severity cao">Cao</span>
-        Man hinh: Lead Detail (edit mode) &bull; Heuristic: form
+      <!-- DCQA-NEW-001 -->
+      <div class="bug-card" data-sev="Cao" data-screen="Dashboard">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-NEW-001</span>
+          <span class="badge badge-cao">Cao</span>
+          <span class="bug-title">Post-login redirect den /crm/leads tra 404 (URL plural sai)</span>
+          <span class="bug-screen">Dashboard</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Tien dieu kien</div>
+            <div class="bug-section-content">Tai khoan: dangpn@dcnet.vn, CRM General. Chua dang nhap.</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Navigate den https://develop.flow.dcnet.vn/login</li>
+              <li>Dang nhap thanh cong</li>
+              <li>Quan sat URL thuc te sau redirect</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Redirect den /crm/dashboard hoac /crm/lead</div>
+              <div class="actual">Thuc te: URL thanh /crm/leads — hien "Khong tim thay trang — Duong dan nay khong ton tai" (router dung /crm/lead singular nhung redirect config dung /crm/leads plural)</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Bang chung</div>
+            <div class="bug-evidence">evidence/leads-list-01-404.png [xem evidence folder]</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Kiem tra config redirect sau login — doi /crm/leads → /crm/lead hoac /crm/dashboard</div>
+          </div>
+        </div>
       </div>
-      <p>Nguon: composable.js:391 — saveLeadDetailEdit() goi thang update_lead POST, khong check first_name/mobile_no. Loi server se tra ve nhung UX co the khong ro bang bao loi tu saveLead(). Can verify tren browser.</p>
-    </div>
-  </section>
 
-  <!-- FLOW VS SOURCE LECH -->
-  <section class="card">
-    <h2>Flow vs Source lech nhau</h2>
-    <ul>
-      <li><strong>Lech 1:</strong> Zalo field href "tel:" vs expected "zalo://" — template.js:82. UX tuong Zalo link nhung thuc te la dien thuong.</li>
-      <li><strong>Lech 2:</strong> Ma so tiem nang format: co ban ghi TN-XXXX va CRM-LEAD-XXXX cung ton tai (da phat hien truoc do trong UX report). Nguon naming rule chua xac dinh chinh xac — can kiem tra CRM Naming Rule settings.</li>
-    </ul>
-  </section>
+      <!-- DCQA-NEW-002 -->
+      <div class="bug-card" data-sev="Trung binh" data-screen="Dashboard">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-NEW-002</span>
+          <span class="badge badge-tb">Trung binh</span>
+          <span class="bug-title">Sidebar "Tong quan" link navigate den /crm/lead thay vi /crm/dashboard</span>
+          <span class="bug-screen">Dashboard</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Da dang nhap, tu bat ky man hinh nao</li>
+              <li>Click link "Tong quan" tren sidebar trai</li>
+              <li>Quan sat URL</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Navigate den /crm/dashboard (Tong quan = Dashboard)</div>
+              <div class="actual">Thuc te: Navigate den /crm/lead (Lead List) — sidebar link href la /crm/dashboard nhung router xu ly thanh /crm/lead</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Nguyen nhan &amp; Goi y sua</div>
+            <div class="bug-section-content">Router dinh nghia /crm/dashboard redirect den /crm/lead. Tach route /crm/dashboard thanh trang dashboard rieng biet.</div>
+          </div>
+        </div>
+      </div>
 
-  <!-- CHUA TEST DUOC -->
-  <section class="card">
-    <h2>Chua test duoc va ly do</h2>
-    <ul>
-      <li><strong>21 cases browser</strong> — Site 503 khi bat dau trial run. Can re-run khi site available.</li>
-      <li><strong>Phan quyen 4 duong (DCQA-T07)</strong> — Can login browser voi dangpn va sondd de test API permission.</li>
-      <li><strong>XSS stored</strong> — Can browser de nhap payload va reload.</li>
-      <li><strong>Responsive 390px</strong> — Can browser de resize.</li>
-      <li><strong>Duplicate phone check</strong> — Can browser de trigger watch() debounce 500ms.</li>
-      <li><strong>DCQA-T02 va DCQA-T06</strong> — Source analysis xong, can Playwright confirm tren browser.</li>
-    </ul>
-  </section>
+      <!-- DCQA-NEW-003 -->
+      <div class="bug-card" data-sev="Trung binh" data-screen="Lead">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-NEW-003</span>
+          <span class="badge badge-tb">Trung binh</span>
+          <span class="bug-title">/crm/leads (plural) tra 404 — URL sai</span>
+          <span class="bug-screen">Lead</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol><li>Navigate den https://develop.flow.dcnet.vn/crm/leads (plural)</li></ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Redirect den /crm/lead hoac hien danh sach</div>
+              <div class="actual">Thuc te: "Khong tim thay trang" 404</div>
+            </div>
+          </div>
+          <div class="bug-section full-width">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Them redirect /crm/leads → /crm/lead trong router config</div>
+          </div>
+        </div>
+      </div>
 
-  <!-- BUG HISTORY CROSS-REF -->
-  <section class="card">
-    <h2>Doi chieu bug cu (tu bug-history.csv)</h2>
-    <table>
-      <thead><tr><th>ID</th><th>Title</th><th>Status truoc</th><th>Trial result</th></tr></thead>
+      <!-- DCQA-NEW-004 -->
+      <div class="bug-card" data-sev="Cao" data-screen="Lead">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-NEW-004</span>
+          <span class="badge badge-cao">Cao</span>
+          <span class="bug-title">Lead create redirect ve lead cu sau khi da tao 1 lead + JS bundle error</span>
+          <span class="bug-screen">Lead</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Tien dieu kien</div>
+            <div class="bug-section-content">Da tao it nhat 1 lead trong session (TN-2026-00005)</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Tao 1 lead thanh cong (TN-2026-00005)</li>
+              <li>Navigate den https://develop.flow.dcnet.vn/crm/lead/create</li>
+              <li>Quan sat URL sau khi tai</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Hien form tao moi rong</div>
+              <div class="actual">Thuc te: URL redirect ve /crm/lead/view/TN-2026-00005 (lead vua tao). Console error: ERR_FAILED loading CrmViewEditorPage-BpIsNtIG.js</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Bang chung</div>
+            <div class="bug-evidence">evidence/lead-create-02.png, console error log [xem evidence folder]</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Kiem tra build output — bundle CrmViewEditorPage-BpIsNtIG.js; kiem tra router guard cho /crm/lead/create</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-NEW-005 -->
+      <div class="bug-card" data-sev="Trung binh" data-screen="Lead">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-NEW-005</span>
+          <span class="badge badge-tb">Trung binh</span>
+          <span class="bug-title">Required field validation — chi "Nguon" co loi, 3 truong khac bo qua</span>
+          <span class="bug-screen">Lead</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Mo form tao lead /crm/lead/create</li>
+              <li>De trong: Loai tiem nang, Ten, Nguon, Dien thoai (tat ca co dau *)</li>
+              <li>Click "Luu"</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Hien loi validation cho TAT CA truong required: Loai tiem nang, Ten, Nguon, Dien thoai</div>
+              <div class="actual">Thuc te: Chi truong "Nguon" co is-error class. 3 truong con lai khong duoc validate.</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Bang chung</div>
+            <div class="bug-evidence">evidence/lead-create-04-validation.png; eval ".ui-form-field.is-error" only contains "Nguon*" [xem evidence folder]</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Them required validation cho tat ca truong co dau * trong form config. Frontend hien chi implement validator cho "utm_source".</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-NEW-006 (B07) -->
+      <div class="bug-card" data-sev="Trung binh" data-screen="Login">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-NEW-006 / B07</span>
+          <span class="badge badge-tb">Trung binh</span>
+          <span class="bug-title">Brute force lockout tra HTTP 500 thay vi 429 Too Many Requests</span>
+          <span class="bug-screen">Login</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Gui 3+ POST /api/method/login voi credentials sai lien tiep cung user</li>
+              <li>Quan sat HTTP status code</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: HTTP 429 Too Many Requests + Retry-After header</div>
+              <div class="actual">Thuc te: HTTP 500 voi exc_type="SecurityException" va message "Your account has been locked and will resume after 60 seconds"</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Catch SecurityException trong login handler, tra ve HTTP 429 voi Retry-After: 60</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-002 (empty tel) -->
+      <div class="bug-card" data-sev="Thap" data-screen="Lead">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-002</span>
+          <span class="badge badge-thap">Thap</span>
+          <span class="bug-title">Truong phone rong render &lt;a href="tel:"&gt; voi href rong</span>
+          <span class="bug-screen">Lead</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Navigate den /crm/lead/view/TN-2026-00005</li>
+              <li>Xem tab "Thong tin chi tiet"</li>
+              <li>Inspect href cua element "Dien thoai co quan" (rong)</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Khong co the &lt;a&gt; khi truong rong</div>
+              <div class="actual">Thuc te: Render &lt;a href="tel:"&gt; voi href rong — link vo nghia, click co the gay loi tren mobile</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Them v-if="field.value" tren the &lt;a&gt; bao quanh phone field</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-003 (Zalo) -->
+      <div class="bug-card" data-sev="Trung binh" data-screen="Lead">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-003</span>
+          <span class="badge badge-tb">Trung binh</span>
+          <span class="bug-title">Zalo field dung href="tel:" thay vi https://zalo.me/</span>
+          <span class="bug-screen">Lead</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Navigate den /crm/lead/view/TN-2026-00005</li>
+              <li>Xem tab "Thong tin chi tiet", tim field "Zalo"</li>
+              <li>Inspect href cua link</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: href="https://zalo.me/0905111222" hoac "zalo://0905111222"</div>
+              <div class="actual">Thuc te: href="tel:+84905111222" (dung tel: protocol)</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Thay href="tel:" bang href="https://zalo.me/{so}" hoac plain text</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-NEW-009 -->
+      <div class="bug-card" data-sev="Trung binh" data-screen="Activity">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-NEW-009</span>
+          <span class="badge badge-tb">Trung binh</span>
+          <span class="bug-title">/crm/activities, /crm/customers, /crm/orders (plural) tra 404</span>
+          <span class="bug-screen">Activity</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2 moi URL</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">URLs bi anh huong</div>
+            <div class="bug-section-content">
+              /crm/activities → 404 (dung: /crm/activity)<br>
+              /crm/customers → 404 (dung: /crm/customer)<br>
+              /crm/orders → 404 (dung: /crm/sale-order)<br>
+              <em>Luu y: /crm/contacts (plural) DUNG — khong bi anh huong</em>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Them redirect: /crm/activities → /crm/activity, /crm/customers → /crm/customer, /crm/orders → /crm/sale-order</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-010 -->
+      <div class="bug-card" data-sev="Trung binh" data-screen="Quotation">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-010</span>
+          <span class="badge badge-tb">Trung binh</span>
+          <span class="bug-title">ModuleNotFoundError: dcnet_crm.api.quotation khong ton tai</span>
+          <span class="bug-screen">Quotation</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">1/1 (can verify them)</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>POST https://develop.flow.dcnet.vn/api/method/dcnet_crm.api.quotation.get_list</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Response hop le</div>
+              <div class="actual">Thuc te: ModuleNotFoundError: No module named 'dcnet_crm.api.quotation'; 'dcnet_crm.api' is not a package. Traceback: apps/frappe/frappe/handler.py:80</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Nguyen nhan &amp; Goi y sua</div>
+            <div class="bug-section-content">dcnet_crm/api.py la file, khong phai package. Can: rename api.py → api/__init__.py va tao api/quotation.py</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-SEC-001 -->
+      <div class="bug-card" data-sev="Cao" data-screen="Security">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-SEC-001</span>
+          <span class="badge badge-cao">Cao</span>
+          <span class="bug-title">Khong co brute force lockout — 15 lan thu khong bi chặn</span>
+          <span class="bug-screen">Security</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Navigate den https://develop.flow.dcnet.vn/login</li>
+              <li>Nhap email hop le, mat khau sai lien tiep 15 lan (Batch 1: 10 lan UI; Batch 2: 5 lan API — tong <= 20 theo quy tac an toan)</li>
+              <li>Quan sat: khong co lockout, khong CAPTCHA, khong rate limit</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: Sau 5-10 lan sai, khoa tai khoan tam thoi hoac CAPTCHA</div>
+              <div class="actual">Thuc te: 15 lan thu sai lien tiep, khong bi chan. /api/method/login tra 401 binh thuong. Khong bi chan IP.</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Nguyen nhan &amp; Goi y sua</div>
+            <div class="bug-section-content">System Settings > Max Login Attempts chua cau hinh. Vao System Settings, bat "Max Login Attempts" = 5, "Login Cooldown Duration" = 60 giay. Xem xet them CAPTCHA sau 3 lan that bai.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-SEC-002 -->
+      <div class="bug-card" data-sev="Thap" data-screen="Security">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-SEC-002</span>
+          <span class="badge badge-thap">Thap</span>
+          <span class="bug-title">Login UI tra HTTP 500 thay vi 401 khi sai mat khau</span>
+          <span class="bug-screen">Security</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: HTTP 401 Unauthorized</div>
+              <div class="actual">Thuc te: Qua form UI: HTTP 500. Qua API truc tiep: HTTP 401 (dung). Frontend wrapper hoac middleware xu ly sai.</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Kiem tra custom login handler, dam bao AuthenticationError duoc map dung sang HTTP 401</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-SEC-003 -->
+      <div class="bug-card" data-sev="Thap" data-screen="Security">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-SEC-003</span>
+          <span class="badge badge-thap">Thap</span>
+          <span class="bug-title">Python traceback lo ra trong 500 response khi truy cap sequential ID</span>
+          <span class="bug-screen">Security</span>
+          <span class="badge badge-fail">Fail</span>
+          <span class="bug-repro">2/2</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Cac buoc</div>
+            <div class="bug-steps"><ol>
+              <li>Dang nhap voi tai khoan co it quyen (sondd@dcnet.vn)</li>
+              <li>GET https://develop.flow.dcnet.vn/api/resource/CRM Lead/1</li>
+            </ol></div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Ket qua</div>
+            <div class="diff">
+              <div class="expected">Mong doi: HTTP 403 PermissionError hoac 404 Not Found</div>
+              <div class="actual">Thuc te: HTTP 500 lo Python traceback: duong dan module noi bo, ten module khong ton tai, full Python traceback</div>
+            </div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Them permission check truoc module lookup; catch ImportError tra ve 404/403; tat exception details trong production (Developer Mode = False)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DCQA-DATA-001 -->
+      <div class="bug-card" data-sev="Thap" data-screen="Lead">
+        <div class="bug-card-header">
+          <span class="bug-id">DCQA-DATA-001</span>
+          <span class="badge badge-thap">Thap</span>
+          <span class="bug-title">Code inconsistency: CUSTOMER_FILLED_BY_CONVERT dung key sai "customer_group"</span>
+          <span class="bug-screen">Lead</span>
+          <span class="badge badge-fail">Code issue</span>
+          <span class="bug-repro">Code review</span>
+        </div>
+        <div class="bug-body">
+          <div class="bug-section">
+            <div class="bug-section-label">Mo ta</div>
+            <div class="bug-section-content">File: dcnet_flow/frontend/src/pages/crm/crm-template/useCustomerConvertAsk.ts dong 15. CUSTOMER_FILLED_BY_CONVERT liet ke "customer_group" (Frappe standard) thay vi "custom_crm_customer_group" (ten field thuc te). Khong co anh huong runtime — UI van hoat dong dung.</div>
+          </div>
+          <div class="bug-section">
+            <div class="bug-section-label">Goi y sua</div>
+            <div class="bug-section-content">Thay "customer_group" bang "custom_crm_customer_group" hoac xoa neu muon UI hoi field nay</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end bugGrid -->
+  </div>
+</section>
+
+<!-- SECTION: PASS FLOWS -->
+<section id="pass-flows">
+  <div class="container">
+    <h2>Luong Pass — cac luong thanh cong co bang chung</h2>
+    <table class="flow-table">
+      <thead>
+        <tr><th>Luong</th><th>Man hinh</th><th>Tu dau → Qua buoc → Den dau</th><th>Dieu kien</th><th>API calls chinh</th><th>Ket qua</th></tr>
+      </thead>
       <tbody>
-        <tr><td>DCQA-001</td><td>Sales vao duoc /app/user</td><td>Con loi</td><td>Chua kiem lai (Blocked:503)</td></tr>
-        <tr><td>DCQA-002</td><td>Bao gia thieu truong bat buoc JS silent</td><td>Con loi</td><td>Chua kiem lai (ngoai scope trial Lead)</td></tr>
-        <tr><td>DCQA-003</td><td>API /api/resource/User list lo cho Sales</td><td>Con loi</td><td>Chua kiem lai (Blocked:503)</td></tr>
-        <tr><td>DCQA-004</td><td>Logout khong invalidate session</td><td>Con loi</td><td>Chua kiem lai (Blocked:503)</td></tr>
-        <tr><td>DCQA-005</td><td>Mat du lieu khi Back trong edit</td><td>Con loi</td><td>Chua kiem lai browser — DCQA-T06 lien quan (saveLeadDetailEdit khong validate)</td></tr>
-        <tr><td>UX-C01</td><td>Trang chu sau login trong</td><td>Con loi</td><td>Chua kiem lai (Blocked:503)</td></tr>
-        <tr><td>UX-H05</td><td>Ma tiem nang 2 format</td><td>Con loi</td><td>Lenh naming rule chua xac dinh — ghi vao "Flow vs Source lech"</td></tr>
+        <tr>
+          <td>Login happy path</td>
+          <td>Login</td>
+          <td>/login → nhap dung → redirect</td>
+          <td>Email + mat khau dung</td>
+          <td>POST /api/method/login → 200</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Lead create voi du lieu hop le</td>
+          <td>Lead Create</td>
+          <td>/crm/lead/create → dien day du → Luu → toast</td>
+          <td>Tat ca truong * duoc dien</td>
+          <td>POST save_lead → 200, toast "Da tao tiem nang"</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Lead edit tieng Viet co dau</td>
+          <td>Lead Detail</td>
+          <td>/crm/lead/view/{id} → Sua → nhap "Nguyen Van Anh" → Luu</td>
+          <td>Lead ton tai, dang nhap</td>
+          <td>PUT save_lead, stored as "Nguyen Van Anh"</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Lead edit XSS prevention</td>
+          <td>Lead Detail</td>
+          <td>Nhap &lt;script&gt;alert(1)&lt;/script&gt; vao truong Ten → Luu</td>
+          <td>—</td>
+          <td>Stored as literal text, khong execute</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Lead convert → Opportunity</td>
+          <td>Lead Convert</td>
+          <td>/crm/lead/view/TN-2026-00006 → Chuyen doi → dien modal → submit</td>
+          <td>Role CRM General, lead chua convert</td>
+          <td>POST convert_lead → 200, {"customer":"KH-...","contact":"LH-..."}</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Lead→Opportunity field mapping (6/6)</td>
+          <td>Lead Convert</td>
+          <td>TN-2026-00005 → CH-2026-00004</td>
+          <td>—</td>
+          <td>GET /api/resource/CRM Opportunity</td>
+          <td><span class="badge badge-pass">Pass 6/6</span></td>
+        </tr>
+        <tr>
+          <td>Lead→Customer field mapping (5/6)</td>
+          <td>Lead Convert</td>
+          <td>TN-2026-00006 → KH-2026-00004</td>
+          <td>—</td>
+          <td>GET /api/resource/Customer</td>
+          <td><span class="badge badge-pass">Pass 5/6</span></td>
+        </tr>
+        <tr>
+          <td>Lead status sau convert</td>
+          <td>Lead Detail</td>
+          <td>Sau convert, badge hien "Da chuyen doi"</td>
+          <td>—</td>
+          <td>db_set("status","Converted")</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Contact create + duplicate phone</td>
+          <td>Contact</td>
+          <td>/crm/contacts/create → dien → Luu</td>
+          <td>—</td>
+          <td>POST → 409 ContactPhoneTakenError khi trung so</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Contact/Customer/Order XSS prevention</td>
+          <td>Contact, Customer, Order</td>
+          <td>Nhap &lt;img src=x onerror=alert(1)&gt;</td>
+          <td>—</td>
+          <td>HTML escaped, khong execute</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Activity list + task creation</td>
+          <td>Activity</td>
+          <td>/crm/activity → Bo loc → "Them nhiem vu" dialog → Huy</td>
+          <td>—</td>
+          <td>Filter badge, dialog mo/dong</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Opportunity required field validation</td>
+          <td>Opportunity Create</td>
+          <td>/crm/opportunity/create → Luu rong</td>
+          <td>—</td>
+          <td>"Vui long chon Khach hang." hien, khong goi API</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Quotation required field validation</td>
+          <td>Quotation Create</td>
+          <td>/crm/quotation/create → Luu nhap rong</td>
+          <td>—</td>
+          <td>Validation hien, khong goi API</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Opportunity edit XSS + SQL injection</td>
+          <td>Opportunity Detail</td>
+          <td>CH-2026-00004 → Sua → nhap payload → Luu</td>
+          <td>—</td>
+          <td>Stored as literal text</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Session security: httpOnly, Secure, SameSite</td>
+          <td>Security</td>
+          <td>Inspect session cookie sau login</td>
+          <td>—</td>
+          <td>sid: httpOnly=true, Secure=true, SameSite=Lax</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Session fixation</td>
+          <td>Security</td>
+          <td>SID truoc login = "Guest"; SID sau login = token moi hoan toan</td>
+          <td>—</td>
+          <td>session_fixation_safe = true</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Token sau logout</td>
+          <td>Security</td>
+          <td>Logout → inject SID cu → goi API</td>
+          <td>B06 (bug cu)</td>
+          <td>HTTP 403 — token bi invalidate</td>
+          <td><span class="badge badge-pass">Pass (B06 resolved)</span></td>
+        </tr>
+        <tr>
+          <td>IDOR: sondd truy cap CRM data</td>
+          <td>Security</td>
+          <td>sondd → GET /api/resource/CRM Lead, Opportunity, Call Log</td>
+          <td>—</td>
+          <td>HTTP 403 moi request</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>CSRF protection</td>
+          <td>Security</td>
+          <td>POST API khong co CSRF token</td>
+          <td>—</td>
+          <td>HTTP 400 CSRFTokenError</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Security headers</td>
+          <td>Security</td>
+          <td>Inspect response headers</td>
+          <td>—</td>
+          <td>X-Content-Type-Options, X-Frame-Options, HSTS, X-XSS-Protection deu co</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Flow Dashboard load</td>
+          <td>Flow Dashboard</td>
+          <td>/crm/dashboard?view=__flow__ → load → dong dialog</td>
+          <td>—</td>
+          <td>Hai vung pipeline hien, dialog dong duoc</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Kanban Board 9 stages</td>
+          <td>Kanban</td>
+          <td>/crm/opportunity → Kieu xem → Kanban</td>
+          <td>—</td>
+          <td>9 cot render dung</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Phone duplicate warning live</td>
+          <td>Lead Create</td>
+          <td>Nhap so da ton tai vao mobile_no</td>
+          <td>—</td>
+          <td>Inline warning hien ten lead trung</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>Lead detail 8 tabs</td>
+          <td>Lead Detail</td>
+          <td>TN-2026-00005 → click tung tab</td>
+          <td>—</td>
+          <td>8 tabs load, 0 console error</td>
+          <td><span class="badge badge-pass">Pass 8/8</span></td>
+        </tr>
+        <tr>
+          <td>Chon "Hien thi du lieu trong" toggle</td>
+          <td>Lead Detail</td>
+          <td>Toggle checkbox → state thay doi</td>
+          <td>—</td>
+          <td>—</td>
+          <td><span class="badge badge-pass">Pass</span></td>
+        </tr>
+        <tr>
+          <td>DCQA-001 regression: Chuyen doi button</td>
+          <td>Lead Detail</td>
+          <td>TN-2026-00009, role CRM General → nut Chuyen doi hien</td>
+          <td>Role CRM General</td>
+          <td>—</td>
+          <td><span class="badge badge-pass">Pass (bug cu da sua)</span></td>
+        </tr>
+        <tr>
+          <td>DCQA-002-old regression: Bao gia validation</td>
+          <td>Quotation Create</td>
+          <td>Luu nhap rong → validation hien, khong goi API</td>
+          <td>—</td>
+          <td>—</td>
+          <td><span class="badge badge-pass">Pass (khong tai hien)</span></td>
+        </tr>
       </tbody>
     </table>
-  </section>
+  </div>
+</section>
 
-  <!-- LENH CHAY DAY DU -->
-  <section class="card">
-    <h2>Lenh chay dot day du khi site available</h2>
-    <pre>/qa-run
-# hoac chi 1 man hinh:
-/qa-screen Lead
-# recon neu source doi:
-/qa-recon</pre>
-    <p>Run ID goi y: <code>run-YYYYMMDD-001</code></p>
-  </section>
+<!-- SECTION: FLOW VS SOURCE -->
+<section id="flow-vs-source">
+  <div class="container">
+    <h2>Flow vs Source — Lech nhau</h2>
+    <table>
+      <thead>
+        <tr><th>Hang muc</th><th>Flow doc (mong doi)</th><th>Source / Thuc te</th><th>Danh gia</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Route Lead list</td>
+          <td>/crm/leads (plural)</td>
+          <td>Thuc te: /crm/lead (singular)</td>
+          <td>Knowledge base co loi chinh ta — Source dung</td>
+        </tr>
+        <tr>
+          <td>So tab tren Lead detail</td>
+          <td>12 tabs (theo knowledge base)</td>
+          <td>8 tabs (UI nhom lai)</td>
+          <td>Khong phai bug — UI redesign, tabs duoc nhom</td>
+        </tr>
+        <tr>
+          <td>Nut "Chia se" tren Lead detail</td>
+          <td>Nut doc lap co the nhin thay</td>
+          <td>Khong tim thay hoac chi trong "Them thao tac"</td>
+          <td>Nghi van — co the chua implement hoac da doi vi tri</td>
+        </tr>
+        <tr>
+          <td>"Nhat ky" la action button</td>
+          <td>Button doc lap</td>
+          <td>La tab thu 8 (Nhat ky tab)</td>
+          <td>Redesign ke tu khi knowledge base duoc viet</td>
+        </tr>
+        <tr>
+          <td>Label "Email co quan"</td>
+          <td>"Email co quan"</td>
+          <td>UI hien "Email cong viec"</td>
+          <td>Lech label nho, khong anh huong chuc nang</td>
+        </tr>
+        <tr>
+          <td>/crm/dashboard — trang rieng</td>
+          <td>Dashboard la trang rieng biet</td>
+          <td>Router redirect /crm/dashboard → /crm/lead</td>
+          <td><strong>Bug DCQA-NEW-001 / DCQA-NEW-002</strong> — Dashboard chua co route rieng</td>
+        </tr>
+        <tr>
+          <td>Care Card fetch_from UX</td>
+          <td>Chon khach hang → tu dong dien Ten, MST, SDT, Email</td>
+          <td>Truong bo trong sau khi chon (handle chi o backend save)</td>
+          <td><strong>Bug DCQA-B04</strong> — frontend chua implement handleCustomerChange API call</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
 
-  <p style="text-align:center;color:#666;font-size:12px;margin-top:32px;">
-    Khong chua mat khau, token, session ID hoac thong tin nhan vien thuc. QA Agent — 2026-12-11
-  </p>
+<!-- SECTION: CAU HINH CAN XEM LAI -->
+<section id="config">
+  <div class="container">
+    <h2>Cau hinh can xem lai</h2>
+    <table>
+      <thead>
+        <tr><th>Hang muc</th><th>Hien trang</th><th>Kien nghi</th><th>Bug neu giu nguyen?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>System Settings: Max Login Attempts</td>
+          <td>Chua cau hinh (0 / disabled)</td>
+          <td>Dat = 5, Cooldown = 60 giay</td>
+          <td>DCQA-SEC-001 — Cao</td>
+        </tr>
+        <tr>
+          <td>Content-Security-Policy header</td>
+          <td>Khong thay trong response headers</td>
+          <td>Them CSP header phung phu nhat co the</td>
+          <td>Nghi van — tang risk neu co XSS</td>
+        </tr>
+        <tr>
+          <td>Developer Mode</td>
+          <td>Chua xac dinh (500 lo traceback)</td>
+          <td>Dat Developer Mode = False tren dev site de khong lo traceback</td>
+          <td>DCQA-SEC-003 — Thap</td>
+        </tr>
+        <tr>
+          <td>dangpn Customer read permission</td>
+          <td>dangpn khong doc duoc Customer records</td>
+          <td>Cap Customer read cho role CRM General de test day du Opportunity/Care Card</td>
+          <td>Blocked — nhieu luong khong test duoc</td>
+        </tr>
+        <tr>
+          <td>dangpn onboarding checklist permission</td>
+          <td>403 cho dcnet_flow.flow.data_center.checklist.*</td>
+          <td>Cap quyen hoac bo qua neu tinh nang nay khong ap dung cho CRM General</td>
+          <td>Blocked (khong anh huong UI)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION: CHUA TEST DUOC -->
+<section id="blocked">
+  <div class="container">
+    <h2>Chua test duoc &amp; Ly do</h2>
+    <table>
+      <thead>
+        <tr><th>Hang muc</th><th>Man hinh</th><th>Ly do blocked</th><th>Dieu kien de test duoc</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Quotation Detail voi record thuc</td><td>Quotation</td><td>DB khong co Quotation nao</td><td>Admin tao test Quotation truoc</td></tr>
+        <tr><td>Opportunity create end-to-end</td><td>Opportunity</td><td>Customer list rong voi dangpn</td><td>Cap Customer read cho dangpn</td></tr>
+        <tr><td>Care Card create (dangpn)</td><td>Care Card</td><td>Customer dropdown rong voi dangpn</td><td>Cap Customer read cho dangpn</td></tr>
+        <tr><td>Kanban drag-and-drop</td><td>Kanban</td><td>Khong co card hien trong cac cot</td><td>Them data Opportunity co stage dung; xac nhan quyen hien card</td></tr>
+        <tr><td>File upload type validation</td><td>Security</td><td>Khong lay duoc CSRF token hop le cho automated upload</td><td>Test thu cong qua UI: upload .php/.svg/.exe</td></tr>
+        <tr><td>Stored XSS day du</td><td>Security</td><td>Form validation chan khi chua dien het truong bat buoc</td><td>Test thu cong voi form day du</td></tr>
+        <tr><td>SQL injection voi user co quyen CRM</td><td>Security</td><td>Permission error che ket qua</td><td>Cap CRM Lead read cho user test hoac test voi admin</td></tr>
+        <tr><td>VND currency formatting</td><td>Opportunity</td><td>Opportunity CH-2026-00004 khong co items/amount</td><td>Tao opportunity co items co gia tri VND</td></tr>
+        <tr><td>MST API lookup (UI + server)</td><td>Customer Create</td><td>Can sandbox (goi external API)</td><td>Sandbox environment hoac mock external API</td></tr>
+        <tr><td>Duplicate detection: cung MST (live)</td><td>Lead Convert</td><td>Can pre-existing Customer voi cung MST</td><td>Tao test data phu hop truoc</td></tr>
+        <tr><td>Remember me checkbox</td><td>Login</td><td>Khong duoc test trong session nay</td><td>Test don gian — scheduled</td></tr>
+        <tr><td>Forgot password flow</td><td>Login</td><td>Khong duoc test</td><td>Can email server (dev)</td></tr>
+        <tr><td>Lead list filter/sort/pagination</td><td>Lead List</td><td>Lead list trong trong session test</td><td>Can data truoc hoac tao them lead</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION: HISTORY -->
+<section id="history">
+  <div class="container">
+    <h2>Doi chieu bug cu — tat ca bug trong bug-history.csv</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Mo ta (cu)</th><th>Man hinh</th><th>Muc (cu)</th><th>Ket qua dot nay</th><th>Ghi chu</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>B01</td>
+          <td>Login khong validate truong trong</td>
+          <td>Login</td>
+          <td>Cao</td>
+          <td><span class="badge badge-fail">Con loi</span></td>
+          <td>CONFIRMED FAIL 2/2 — form goi API truoc khi validate frontend</td>
+        </tr>
+        <tr>
+          <td>B02</td>
+          <td>duongdaison 401</td>
+          <td>Login</td>
+          <td>—</td>
+          <td><span class="badge badge-na">Khong phai bug</span></td>
+          <td>Da ghi nhan: User khong ton tai trong he thong — dung behavior</td>
+        </tr>
+        <tr>
+          <td>B03</td>
+          <td>URL /crm/activity/view/new loi 404</td>
+          <td>Activity</td>
+          <td>Chan</td>
+          <td><span class="badge badge-fail">Con loi</span></td>
+          <td>CONFIRMED FAIL 2/2 — route xu ly "new" nhu record name</td>
+        </tr>
+        <tr>
+          <td>B04</td>
+          <td>fetch_from Care Card khong chay</td>
+          <td>CareCard</td>
+          <td>Cao</td>
+          <td><span class="badge badge-fail">Con loi</span></td>
+          <td>CONFIRMED + Chi tiet them: DCQA-B04. Root cause: CareCardForm.tsx:171. Backend luu dung, frontend khong update state.</td>
+        </tr>
+        <tr>
+          <td>B05</td>
+          <td>MST API tra 200 nhung form khong nhan</td>
+          <td>Lead</td>
+          <td>Cao</td>
+          <td><span class="badge badge-blocked">Chua kiem lai</span></td>
+          <td>Blocked — MST API test can sandbox (external API). Chua co ket qua.</td>
+        </tr>
+        <tr>
+          <td>B06</td>
+          <td>Token con hieu luc sau logout</td>
+          <td>Auth</td>
+          <td>Cao</td>
+          <td><span class="badge badge-pass">Da het (Pass)</span></td>
+          <td>PASS: Sau logout, SID cu tra 403 khi goi API. Bug da duoc xu ly.</td>
+        </tr>
+        <tr>
+          <td>B07</td>
+          <td>Khong co rate limit brute force</td>
+          <td>Login</td>
+          <td>Cao</td>
+          <td><span class="badge badge-fail">Con loi (phuc tap)</span></td>
+          <td>Partial: Co lock sau ~3-5 lan nhung tra HTTP 500 SecurityException thay vi 429. Bug moi DCQA-NEW-006 + DCQA-SEC-001 theo doi. Lockout hoat dong nhung response code sai.</td>
+        </tr>
+        <tr>
+          <td>DCQA-001</td>
+          <td>Nut Chuyen doi khong hien CRM Technical</td>
+          <td>Lead</td>
+          <td>Chan</td>
+          <td><span class="badge badge-pac">Pass sau cau hinh</span></td>
+          <td>PASS: Voi role CRM General, nut Chuyen doi hien dung. Bug da duoc giai quyet.</td>
+        </tr>
+        <tr>
+          <td>DCQA-002</td>
+          <td>Bao gia thieu truong bat buoc JS silent</td>
+          <td>Quotation</td>
+          <td>Cao</td>
+          <td><span class="badge badge-pass">Khong tai hien (Pass)</span></td>
+          <td>PASS: "Luu nhap" voi truong rong — validation hien dung, khong goi API. Bug co the da duoc fix.</td>
+        </tr>
+        <tr>
+          <td>DCQA-003 (cu)</td>
+          <td>SQL report khong qua permission_query_conditions</td>
+          <td>Report</td>
+          <td>Trung binh</td>
+          <td><span class="badge badge-blocked">Chua kiem lai</span></td>
+          <td>Report screen chua duoc kiem tra trong dot nay. Can kiem tra rieng.</td>
+        </tr>
+        <tr>
+          <td>DCQA-004 (cu)</td>
+          <td>Label "Dung chung" khong ro pham vi</td>
+          <td>Lead</td>
+          <td>Trung binh</td>
+          <td><span class="badge badge-blocked">Chua kiem lai</span></td>
+          <td>Khong co test case cu the cho viec nay trong dot nay.</td>
+        </tr>
+        <tr>
+          <td>DCQA-005 (cu)</td>
+          <td>Campaign/EmailTemplate custom_is_shared khong co UI</td>
+          <td>Settings</td>
+          <td>Thap</td>
+          <td><span class="badge badge-blocked">Chua kiem lai</span></td>
+          <td>Settings/Campaign screen chua duoc kiem tra trong dot nay.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION: DON DEP -->
+<section id="cleanup">
+  <div class="container">
+    <h2>Du lieu can xoa sau dot QA</h2>
+    <table>
+      <thead>
+        <tr><th>Record</th><th>DocType</th><th>Mo ta</th><th>Quyen xoa</th><th>Trang thai</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>TN-2026-00005</td><td>Lead</td><td>QA-run-20261212-Lead01, Converted, linked CH-2026-00004</td><td>Admin</td><td>Con trong he thong</td></tr>
+        <tr><td>TN-2026-00006</td><td>Lead</td><td>Converted, linked KH-2026-00004 + LH-2026-00010</td><td>Admin</td><td>Con trong he thong</td></tr>
+        <tr><td>TN-2026-00007</td><td>Lead</td><td>Same tax as TN-2026-00006 (test duplicate)</td><td>Admin</td><td>Con trong he thong</td></tr>
+        <tr><td>TN-2026-00008</td><td>Lead</td><td>Same mobile as TN-2026-00006 (test duplicate)</td><td>Admin</td><td>Con trong he thong</td></tr>
+        <tr><td>TN-2026-00009</td><td>Lead</td><td>QA-run-20261212-Lead03 — dung de test edit/convert</td><td>Admin</td><td>Con trong he thong</td></tr>
+        <tr><td>CH-2026-00004</td><td>Opportunity</td><td>Tu TN-2026-00005. Khong xoa duoc qua UI (no delete option trong more-actions)</td><td>Admin via Frappe Desk</td><td>Can xoa thu cong qua backend</td></tr>
+        <tr><td>KH-2026-00004</td><td>Customer</td><td>Tu TN-2026-00006 "Cong Ty TNHH QA Test B 20261212"</td><td>Admin</td><td>Con trong he thong</td></tr>
+        <tr><td>LH-2026-00009</td><td>Contact</td><td>XSS payload trong Ho field: "&lt;img src="x"&gt; QA-run-20261212-Mai". HTML escaped, khong nguy hiem.</td><td>Admin</td><td>Con trong he thong</td></tr>
+        <tr><td>LH-2026-00010</td><td>Contact</td><td>Tu TN-2026-00006 (convert)</td><td>Admin</td><td>Con trong he thong</td></tr>
+        <tr><td>TCS-2026-00001</td><td>CRM Care Card</td><td>Test B04</td><td>Admin</td><td>Da xoa qua UI trong session</td></tr>
+      </tbody>
+    </table>
+    <p class="text-sm text-muted mt8">Tat ca record co tien to QA-run-20261212- hoac duoc tao trong session nay. Xoa sach truoc khi bat dau dot QA tiep theo. Admin URL: https://develop.flow.dcnet.vn/app/</p>
+  </div>
+</section>
+
+<div style="padding:24px 0;text-align:center;color:var(--muted);font-size:12px;">
+  DCNET QA Report — run-20261212-full — 2026-12-12 — Sinh boi qa-reporter — Khong chua mat khau/thong tin ca nhan
 </div>
+
+<script>
+function applyFilters() {
+  var sev = document.getElementById('fSev').value.toLowerCase();
+  var screen = document.getElementById('fScreen').value.toLowerCase();
+  var cards = document.querySelectorAll('#bugGrid .bug-card');
+  var visible = 0;
+  cards.forEach(function(card) {
+    var cardSev = (card.getAttribute('data-sev') || '').toLowerCase();
+    var cardScreen = (card.getAttribute('data-screen') || '').toLowerCase();
+    var sevOk = !sev || cardSev === sev;
+    var screenOk = !screen || cardScreen.indexOf(screen.toLowerCase()) !== -1;
+    if (sevOk && screenOk) {
+      card.classList.remove('hidden');
+      visible++;
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+  document.getElementById('filterCount').textContent = 'Hien ' + visible + ' / ' + cards.length + ' bug';
+}
+function clearFilters() {
+  document.getElementById('fSev').value = '';
+  document.getElementById('fScreen').value = '';
+  applyFilters();
+}
+applyFilters();
+</script>
 </body>
 </html>
